@@ -1,0 +1,5 @@
+node_modules
+dist
+.vercel
+# Match data must not be published in the repo (see the main README).
+server-data

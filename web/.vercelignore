@@ -1,0 +1,7 @@
+# The Vercel CLI reads this file instead of .gitignore.
+# server-data is deliberately NOT listed: the function needs it at runtime.
+node_modules
+dist
+.vercel
+.env*
+test

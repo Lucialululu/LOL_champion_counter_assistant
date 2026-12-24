@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Counterpick: League of Legends counters for your draft</title>
+  <meta name="description" content="Enter the enemy draft and your role to see which League of Legends champions have the best record against it.">
+  <meta name="theme-color" content="#101010">
+  <style>html{background:#101010}</style>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body data-view="draft">
+  <main id="stage">
+    <header>
+      <button class="mark" id="home" type="button">Counterpick</button>
+      <p class="lead">Enter the enemy draft. See who beats it.</p>
+      <button class="pill" id="about-open" type="button">How it works</button>
+    </header>
+
+    <section id="draft" aria-labelledby="word">
+      <h1 id="word" aria-label="Counterpick"></h1>
+      <div id="lineup" aria-hidden="true"></div>
+      <form id="dock" novalidate>
+        <fieldset class="roles">
+          <legend>Your role</legend>
+          <div id="roles"></div>
+        </fieldset>
+        <div class="field" id="enemies"></div>
+        <div class="field" id="allies"></div>
+        <div class="go">
+          <button class="submit" type="submit">Find counters</button>
+          <p id="msg" role="status"></p>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" aria-labelledby="res-title" hidden>
+      <div class="res-head">
+        <h2 id="res-title" tabindex="-1"></h2>
+        <p id="res-note"></p>
+      </div>
+      <ol id="picks"></ol>
+      <div class="side">
+        <div id="hero" aria-hidden="true"></div>
+        <div id="detail" aria-live="polite"></div>
+      </div>
+      <div class="res-actions">
+        <button class="pill" id="edit" type="button">Edit draft</button>
+        <button class="pill" id="reset" type="button">New draft</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="loader" aria-hidden="true">
+    <svg viewBox="-50 -50 100 100">
+      <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="1.5"/>
+        <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
+      </filter>
+      <g filter="url(#goo)"></g>
+    </svg>
+  </div>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">How it works</h2>
+    <p>The picks come from about 2,800 ranked games played by Emerald I players on EU West, collected in April 2026. Newer champions and balance changes since then are not covered.</p>
+    <p>Each champion is scored on its record against every enemy you enter: how far its win rate is above 50%, multiplied by the square root of games played. Your likely lane opponent counts three times.</p>
+    <p>Your own team is used to rule out champions that are already taken. It does not change the scores.</p>
+    <p>Many matchups have only a handful of games, so check the game counts before you trust a pick.</p>
+    <p class="legal">Counterpick isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc. Champion renders via the League of Legends Wiki.</p>
+    <form method="dialog"><button class="pill">Close</button></form>
+  </dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

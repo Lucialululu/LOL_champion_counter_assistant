@@ -11,6 +11,8 @@
 </head>
 <body data-view="draft">
   <main id="stage">
+    <canvas id="goo" aria-hidden="true"></canvas>
+    <div class="tint" aria-hidden="true"></div>
     <header>
       <button class="mark" id="home" type="button">Counterpick</button>
       <p class="lead">Enter the enemy draft. See who beats it.</p>
@@ -21,16 +23,16 @@
       <h1 id="word" aria-label="Counterpick"></h1>
       <div id="lineup" aria-hidden="true"></div>
       <form id="dock" novalidate>
+        <div class="field" id="enemies"></div>
         <fieldset class="roles">
           <legend>Your role</legend>
           <div id="roles"></div>
         </fieldset>
-        <div class="field" id="enemies"></div>
         <div class="field" id="allies"></div>
         <div class="go">
           <button class="submit" type="submit">Find counters</button>
-          <p id="msg" role="status"></p>
         </div>
+        <p id="msg" role="status"></p>
       </form>
     </section>
 

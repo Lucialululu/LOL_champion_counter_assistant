@@ -2,6 +2,8 @@ import '@fontsource-variable/archivo/wdth.css';
 import './style.css';
 import gsap from 'gsap';
 import champions from './champions.json';
+import { startGoo } from './goo.js';
+import { startMagnets } from './magnetic.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
@@ -77,18 +79,6 @@ async function loaderOut(reveal) {
 /* ---------- Giant word ---------- */
 const letters = [...'Counterpick'].map((ch) => el('span', { textContent: ch, aria: { hidden: true } }));
 $('#word').append(...letters);
-if (!calm && matchMedia('(hover: hover)').matches) {
-  // Letters dip away from the pointer and ooze back.
-  const move = letters.map((l) => gsap.quickTo(l, 'yPercent', { duration: 0.7, ease: 'power3' }));
-  $('#draft').addEventListener('pointermove', (e) => {
-    letters.forEach((l, i) => {
-      const x = l.offsetLeft + l.offsetWidth / 2;
-      const y = $('#word').offsetTop + l.offsetHeight / 2;
-      const near = Math.max(0, 1 - Math.hypot(e.clientX - x, (e.clientY - y) * 0.8) / (innerWidth * 0.17));
-      move[i](near * near * 16);
-    });
-  });
-}
 function wordIn() {
   if (!calm) gsap.from(letters, { yPercent: 70, scaleY: 0.2, transformOrigin: '50% 100%', opacity: 0, duration: 0.95, ease: 'elastic.out(1,.75)', stagger: 0.035, clearProps: 'scale,opacity' });
 }
@@ -120,6 +110,7 @@ function drawLineup() {
     if (!calm && Math.abs(now - x) > 1) gsap.fromTo(n, { x: x - now }, { x: 0, duration: 0.8, ease: 'power3.out' });
   }
   setHue(byId.get(ids.at(-1)).hue);
+  if (!state.enemies.length) $('#enemies-in').placeholder = `Try ${byId.get(ids[0]).name}`;
 }
 const idleTimer = () => setInterval(async () => {
   if (state.enemies.length || document.hidden || document.body.dataset.view !== 'draft' || !$('#loader').hidden) return;
@@ -129,6 +120,20 @@ const idleTimer = () => setInterval(async () => {
   idle = next;
   drawLineup();
 }, 4200);
+
+// The button fills in, with one small swell, once there is enough to search.
+function ready() {
+  const on = !!(state.role && state.enemies.length);
+  const was = $('#dock').classList.contains('ready');
+  $('#dock').classList.toggle('ready', on);
+  if (on && !was && !calm) gsap.fromTo('.go', { scale: 0.9 }, { scale: 1, duration: 0.7, ease: 'back.out(3)', clearProps: 'transform' });
+}
+// Typing anywhere on the draft page goes to the enemy field.
+addEventListener('keydown', (e) => {
+  if (document.body.dataset.view !== 'draft' || !$('#loader').hidden || $('#about').open) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || !/^[a-z]$/i.test(e.key) || e.target.matches('input[type=text]')) return;
+  if (state.enemies.length < 5) $('#enemies-in').focus();
+});
 
 /* ---------- Champion fields ---------- */
 const X = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -175,7 +180,7 @@ function champField(key, label, hint, max) {
     input.setAttribute('aria-expanded', true);
     highlight();
   };
-  const changed = () => { draw(); $('#msg').textContent = ''; if (key === 'enemies') drawLineup(); };
+  const changed = () => { draw(); ready(); $('#msg').textContent = ''; if (key === 'enemies') drawLineup(); };
   const add = (id) => {
     input.value = '';
     close();
@@ -184,7 +189,7 @@ function champField(key, label, hint, max) {
     changed();
     if (!calm) gsap.from(box.querySelector('.chip:last-of-type'), { scale: 0.4, opacity: 0, duration: 0.5, ease: 'back.out(2)', clearProps: 'all' });
     if (state[key].length < max) input.focus();
-    else (key === 'enemies' ? $('#allies-in') : $('.submit')).focus();
+    else (key === 'allies' ? $('.submit') : state.role ? $('#allies-in') : $('[name=role]')).focus();
   };
   const remove = (id) => { state[key] = state[key].filter((x) => x !== id); changed(); input.focus(); };
   function draw() {
@@ -233,21 +238,23 @@ function champField(key, label, hint, max) {
 
 $('#roles').append(...Object.entries(ROLES).map(([value, name]) => {
   const input = el('input', { type: 'radio', name: 'role', value });
-  input.addEventListener('change', () => { state.role = value; $('#msg').textContent = ''; });
+  input.addEventListener('change', () => { state.role = value; $('#msg').textContent = ''; ready(); });
   return el('label', {}, input, el('span', { textContent: name }));
 }));
-const drawEnemies = champField('enemies', 'Enemy team', 'up to 5', 5);
+const drawEnemies = champField('enemies', 'Enemy team', 'Type up to 5 champions', 5);
 const drawAllies = champField('allies', 'Your team', 'optional, up to 4', 4);
 function syncForm() {
   document.querySelectorAll('[name=role]').forEach((r) => { r.checked = r.value === state.role; });
   drawEnemies();
   drawAllies();
+  ready();
   drawLineup();
 }
 
 /* ---------- Results ---------- */
 const names = (ids) => new Intl.ListFormat('en').format(ids.map((id) => byId.get(id).name));
 let shown = null;
+let settle;
 
 function showPick(pick, instant) {
   if (shown === pick.id) return;
@@ -271,6 +278,18 @@ function showPick(pick, instant) {
   );
 }
 
+// Two matchups per row, lane opponent first. The panel has the full list.
+function rowStats(pick, lane) {
+  const by = [...pick.matchups].sort((a, b) => (b.enemy === lane) - (a.enemy === lane) || b.games - a.games);
+  const games = by.reduce((n, m) => n + m.games, 0);
+  return el('span', { className: 'stats' },
+    ...by.slice(0, 2).map((m) => {
+      const c = byId.get(m.enemy);
+      return el('span', { className: 'vs', title: `Win rate against ${c.name}` }, Object.assign(icon(c), { alt: `vs ${c.name}` }), `${Math.round((100 * m.wins) / m.games)}%`);
+    }),
+    el('span', { className: 'games', textContent: `${games < 5 ? 'only ' : ''}${games} ${games === 1 ? 'game' : 'games'}` }));
+}
+
 function drawResults(data) {
   shown = null;
   $('#hero').replaceChildren();
@@ -285,10 +304,13 @@ function drawResults(data) {
   if (!data.picks.length) notes.push('Try adding more enemy champions or another role.');
   $('#res-note').textContent = notes.join(' ');
   $('#picks').replaceChildren(...data.picks.map((p) => {
-    const b = el('button', { type: 'button', textContent: byId.get(p.id).name, dataset: { id: p.id }, aria: { pressed: false } });
+    const b = el('button', { type: 'button', dataset: { id: p.id }, aria: { pressed: false } },
+      el('span', { className: 'name', textContent: byId.get(p.id).name }), rowStats(p, data.laneOpponent));
     b.addEventListener('click', () => showPick(p));
     b.addEventListener('focus', () => showPick(p));
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showPick(p); });
+    // Wait until the pointer settles, so sweeping down the list doesn't flash every champion.
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(settle); settle = setTimeout(showPick, 90, p); } });
+    b.addEventListener('pointerleave', () => clearTimeout(settle));
     return el('li', {}, b);
   }));
 }
@@ -364,6 +386,10 @@ addEventListener('popstate', () => { if (readUrl()) { syncForm(); search(false);
 
 /* ---------- Start ---------- */
 view('draft');
+if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  startGoo($('#goo'));
+  startMagnets('.pill, .submit, #roles label');
+}
 if (readUrl()) {
   syncForm();
   search(false);

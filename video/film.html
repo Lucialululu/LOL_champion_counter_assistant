@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Counterpick film</title>
+<style>
+@font-face { font-family: Archivo; src: url(/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #101010; font-family: Archivo; color: #101010; -webkit-font-smoothing: antialiased; }
+.scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+/* Same layering as the site: black on white, goo flips it, a tint colours the white. */
+#poster { isolation: isolate; background: #fff; }
+#poster canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; mix-blend-mode: difference; }
+#poster .tint { position: absolute; inset: 0; z-index: 2; mix-blend-mode: multiply; }
+.giant { position: absolute; left: 0; right: 0; display: flex; justify-content: center; font-weight: 800; letter-spacing: -.045em; line-height: .95; white-space: nowrap; }
+.giant span { display: inline-block; white-space: pre; }
+.champ { position: absolute; z-index: 3; bottom: 0; filter: drop-shadow(0 24px 30px rgb(0 0 0 / .3)); transform-origin: 50% 100%; }
+.dock { position: absolute; left: 0; right: 0; bottom: 0; background: #101010; color: #f3f3f1; z-index: 5; }
+#tagline { height: 190px; display: flex; align-items: center; justify-content: center; gap: .28em; font-size: 74px; font-weight: 700; letter-spacing: -.025em; }
+#cam { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; }
+iframe { border: 0; display: block; background: #101010; }
+#app { width: 1440px; height: 810px; }
+#cursor { position: absolute; left: 0; top: 0; width: 30px; height: 36px; z-index: 5; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
+#wall { background: #101010; }
+#persp { position: absolute; inset: 0 0 250px; perspective: 1500px; overflow: hidden; }
+#plane { position: absolute; left: 50%; top: 50%; width: 3000px; margin-left: -1500px; display: flex; gap: 16px; transform-style: preserve-3d; }
+.col { flex: 1; display: grid; gap: 16px; align-content: start; }
+.tile { height: 268px; border-radius: 34px; overflow: hidden; position: relative; }
+.tile img { position: absolute; left: 50%; top: 8%; height: 170%; translate: -50% 0; }
+#wall .dock { height: 250px; display: flex; align-items: center; justify-content: space-between; padding: 0 64px; }
+#count { font-size: 118px; font-weight: 800; letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#pills { display: flex; gap: 12px; }
+#pills span { font-size: 32px; font-weight: 650; padding: 20px 28px; border-radius: 60px; border: 2.5px solid #4a4a48; }
+#phones .words { position: absolute; left: 84px; top: 200px; font-size: 226px; line-height: .92; font-weight: 800; letter-spacing: -.05em; }
+#phones .words span { display: block; }
+.phone { position: absolute; padding: 13px; background: #101010; border-radius: 66px; box-shadow: 0 50px 70px rgb(0 0 0 / .35); }
+.phone div { border-radius: 53px; overflow: hidden; width: 390px; height: 820px; }
+.phone iframe { width: 390px; height: 820px; }
+#black { background: #101010; z-index: 9; }
+</style></head>
+<body>
+<div class="scene" id="poster">
+  <canvas id="ink"></canvas><div class="tint"></div>
+</div>
+<div class="scene" id="site"><div id="cam">
+  <iframe id="app" name="app" src="/"></iframe>
+  <svg id="cursor" viewBox="0 0 30 36"><path d="M3 2v25l6.4-5.6 4.3 10 5-2.1-4.3-9.8 8.6-.8z" fill="#101010" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+</div></div>
+<div class="scene" id="wall">
+  <div id="persp"><div id="plane"></div></div>
+  <div class="dock"><div id="count"></div><div id="pills"></div></div>
+</div>
+<div class="scene" id="phones">
+  <div class="words"><span>On your</span><span>phone</span><span>too.</span></div>
+  <div class="phone" id="pa"><div><iframe id="fa" name="phone" src="/"></iframe></div></div>
+  <div class="phone" id="pb"><div><iframe id="fb" name="phone" src="/?role=SUPP&enemies=Nami,Ahri,Garen,Lucian,Thresh"></iframe></div></div>
+</div>
+<script type="module" src="/film/film.js"></script>
+</body></html>
